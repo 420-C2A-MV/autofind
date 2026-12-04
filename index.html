@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoFind | Trouve ta voiture d’occasion au Québec</title>
+<meta name="description" content="Compare des voitures d’occasion partout au Québec : filtres par marque, modèle, année, kilométrage et prix, estimation du juste prix et calcul des paiements, taxes incluses.">
+<meta name="theme-color" content="#075452">
+<!-- Marketing : aperçu lors du partage sur les réseaux sociaux (Open Graph) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AutoFind">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="AutoFind | Trouve ta voiture d’occasion au Québec">
+<meta property="og:description" content="Compare des voitures d’occasion partout au Québec : filtres par marque, modèle, année, kilométrage et prix, estimation du juste prix et calcul des paiements, taxes incluses.">
+<meta property="og:image" content="images/apercu.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body id="haut">
+<a class="skip" href="#contenu">Aller au contenu principal</a><a class="skip" href="#resultats">Aller aux annonces</a>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="AutoFind, page d’accueil">
+      <img src="images/logo.svg" alt="" width="30" height="30">
+      <span>Auto<b>Find</b></span>
+    </a>
+    <button id="menu" aria-expanded="false" aria-controls="navigation">☰ Menu</button>
+    <nav id="navigation" aria-label="Navigation principale">
+      <a href="index.html#resultats" data-page="index.html">Acheter</a>
+      <a href="index.html#favoris" id="lienFavoris">Favoris <span class="count-badge" id="nbFavoris">0</span></a>
+      <a href="conseils.html" data-page="conseils.html">Conseils</a>
+      <a href="a-propos.html" data-page="a-propos.html">À propos</a>
+      <a href="vendre.html" class="vendre" data-page="vendre.html">Vendre ma voiture</a>
+      <button id="theme" class="ghost" aria-pressed="false">🌙 Mode sombre</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Marketing : données structurées pour les moteurs de recherche -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"AutoFind","inLanguage":"fr-CA","description":"Recherche de voitures d’occasion au Québec selon le budget."}
+</script>
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1><span class="w" style="--d:0">Trouve</span> <span class="w" style="--d:1">ta</span> <span class="w" style="--d:2">prochaine</span> <span class="w" style="--d:3">voiture</span> <em class="w" style="--d:4">au Québec</em></h1>
+      <p>Choisis une marque et un modèle, fixe ton budget, puis compare les annonces de toutes les régions du Québec.</p>
+      <form class="quick" id="rapide" aria-label="Recherche rapide">
+        <label class="sr" for="rapideMarque">Marque</label>
+        <select id="rapideMarque"></select>
+        <label class="sr" for="rapideModele">Modèle</label>
+        <select id="rapideModele" disabled></select>
+        <label class="sr" for="rapidePrix">Budget maximal</label>
+        <select id="rapidePrix"></select>
+        <button class="primary" type="submit">Rechercher →</button>
+      </form>
+      <div class="stats" aria-label="En bref">
+        <div><strong data-compte id="statAnnonces">0</strong>annonces</div>
+        <div><strong data-compte id="statMarques">0</strong>marques</div>
+        <div><strong data-compte id="statModeles">0</strong>modèles</div>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="sun"></div>
+      <div class="ville" style="background:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='110'%3E%3Cg fill='%2386e4cf' fill-opacity='.35'%3E%3Crect x='10' y='50' width='40' height='60'/%3E%3Crect x='60' y='20' width='30' height='90'/%3E%3Crect x='100' y='60' width='50' height='50'/%3E%3Crect x='160' y='35' width='26' height='75'/%3E%3Crect x='196' y='5' width='22' height='105'/%3E%3Crect x='228' y='45' width='60' height='65'/%3E%3Crect x='300' y='25' width='34' height='85'/%3E%3Crect x='345' y='55' width='45' height='55'/%3E%3Crect x='400' y='15' width='28' height='95'/%3E%3Crect x='440' y='40' width='55' height='70'/%3E%3Crect x='505' y='60' width='35' height='50'/%3E%3Crect x='550' y='30' width='40' height='80'/%3E%3C/g%3E%3C/svg%3E&quot;) repeat-x bottom/600px 110px"></div>
+      <div class="route"></div>
+      <div class="conduite" id="voitureHero"></div>
+    </div>
+  </div>
+</div>
+
+<main id="contenu" tabindex="-1">
+  <section id="atouts" class="wrap reveal" aria-labelledby="titreAtouts">
+    <h2 id="titreAtouts">Pourquoi choisir AutoFind?</h2>
+    <p class="lead">Tout ce qu’il faut pour acheter la bonne voiture, au bon prix, sans mauvaise surprise.</p>
+    <div class="atouts">
+      <article class="panel atout"><span class="ico" aria-hidden="true">🔎</span><h3>Tout le Québec en une recherche</h3><p>Filtre par marque, modèle, année, kilométrage, ville et budget, puis relance ta recherche sur les grands sites d’annonces.</p></article>
+      <article class="panel atout"><span class="ico" aria-hidden="true">🏷️</span><h3>Le vrai prix, d’un coup d’œil</h3><p>Chaque annonce est comparée à notre estimation : « Bon prix », « Prix juste » ou « Au-dessus du marché ».</p></article>
+      <article class="panel atout"><span class="ico" aria-hidden="true">🧮</span><h3>Ton budget réel</h3><p>Le paiement mensuel est calculé avec les taxes du Québec, pour éviter les surprises chez le vendeur.</p></article>
+      <article class="panel atout"><span class="ico" aria-hidden="true">🆓</span><h3>Gratuit et sans compte</h3><p>Garde tes favoris, publie ton annonce et partage tes recherches, sans t’inscrire.</p></article>
+    </div>
+  </section>
+
+  <section id="parcourir" class="wrap reveal" aria-labelledby="titreParcourir">
+    <h2 id="titreParcourir">Parcourir par marque</h2>
+    <p class="lead">Touche une marque pour voir tout de suite ses annonces.</p>
+    <div class="tiles" id="tuilesMarques"></div>
+    <h2 style="margin-top:30px">Ou par type de véhicule</h2>
+    <p class="lead">VUS pour l’hiver, berline économique, camionnette pour le travail…</p>
+    <div class="tiles types" id="tuilesTypes"></div>
+  </section>
+
+  <section id="annonces-zone" class="wrap" aria-label="Recherche et annonces">
+    <div class="recherche">
+      <aside class="filtres panel" id="filtres" aria-labelledby="titreFiltres">
+        <h2 id="titreFiltres">Filtres <button type="button" class="fermerFiltres ghost" aria-label="Fermer les filtres">✕</button></h2>
+        <form id="recherche">
+          <div class="fields">
+            <label>Recherche par mot<input type="search" name="q" placeholder="Ex. : Civic, hybride, Laval…" autocomplete="off"></label>
+            <label>Marque<select name="marque"></select></label>
+            <label>Modèle<select name="modele"></select></label>
+            <label>Version<select name="version"></select></label>
+            <label>Type de véhicule<select name="type"></select></label>
+            <div class="duo">
+              <label>Année min.<select name="annee"></select></label>
+              <label>Année max.<select name="anneeMax"></select></label>
+            </div>
+            <label>Budget maximal<select name="prix"></select></label>
+            <label>Kilométrage maximal<select name="km"></select></label>
+            <label>Couleur extérieure<select name="couleur"></select></label>
+            <label>Ville<select name="ville"></select></label>
+            <label>Carburant<select name="carburant"></select></label>
+            <label>Transmission<select name="transmission"></select></label>
+            <label>Traction<select name="traction"></select></label>
+            <label>Vendeur<select name="vendeur"></select></label>
+            <label class="check"><input type="checkbox" name="reelles" value="1"> Annonces réelles seulement</label>
+          </div>
+          <div class="tools">
+            <button type="reset" class="ghost">↺ Tout effacer</button>
+          </div>
+          <button type="button" class="primary voirResultats" id="voirResultats">Voir les résultats</button>
+        </form>
+      </aside>
+
+      <div id="resultats">
+        <div class="results-head">
+          <h2 id="titre" tabindex="-1">Annonces</h2>
+          <div class="tools" style="margin:0">
+            <button type="button" id="ouvrirFiltres" aria-controls="filtres" aria-expanded="false">⚙ Filtres <span class="count-badge" id="nbFiltres">0</span></button>
+            <button type="button" id="voirFavoris" aria-pressed="false">♡ Mes favoris</button>
+            <label>Trier
+              <select id="tri">
+                <option value="jours-asc">Plus récentes annonces</option>
+                <option value="prix-asc">Prix croissant</option>
+                <option value="prix-desc">Prix décroissant</option>
+                <option value="km-asc">Kilométrage le plus bas</option>
+                <option value="annee-desc">Année la plus récente</option>
+                <option value="ecart-asc">Meilleures affaires</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="chips" id="chips" aria-label="Critères actifs"></div>
+        <p class="demo"><span aria-hidden="true">ℹ️</span><span><strong>Version de démonstration.</strong> Les annonces marquées « Réelle » mènent au vrai vendeur. Celles marquées « Exemple » montrent le fonctionnement du site : leur bouton te mène vers de vraies annonces du même modèle.</span></p>
+        <div class="grid" id="annonces"></div>
+        <div class="plus"><button type="button" id="voirPlus" class="primary" hidden>Voir plus d’annonces</button></div>
+        <div class="tools" style="justify-content:center">
+          <button type="button" id="partager">🔗 Copier le lien de cette recherche</button>
+          <button type="button" id="copier">📋 Copier les critères</button>
+          <button type="button" id="imprimer">🖨 Imprimer</button>
+        </div>
+        <noscript><p class="empty">Active JavaScript pour utiliser la recherche.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap reveal" id="appel" aria-labelledby="titreAppel">
+    <div class="cta">
+      <div>
+        <h2 id="titreAppel">Tu vends ta voiture?</h2>
+        <p>Découvre sa valeur en 30 secondes et publie ton annonce gratuitement.</p>
+      </div>
+      <a class="btn" href="vendre.html">Estimer et vendre ma voiture →</a>
+    </div>
+  </section>
+
+  <section id="ailleurs" class="wrap reveal" aria-labelledby="titreAilleurs">
+    <h2 id="titreAilleurs">Continue ta recherche sur le Web</h2>
+    <p class="lead">Chaque lien reprend tes critères actuels (<strong id="resumeCriteres">toutes les voitures</strong>) et cherche directement sur le site choisi.</p>
+    <div class="sites" id="sites"></div>
+  </section>
+</main>
+
+<dialog id="fiche" aria-labelledby="ficheTitre"></dialog>
+
+<footer>
+  <div class="wrap">
+    <div class="pied">
+      <div>
+        <a class="brand" href="index.html"><img src="images/logo.svg" alt="" width="30" height="30"><span>Auto<b>Find</b></span></a>
+        <p style="margin-top:10px">La façon simple de trouver une voiture d’occasion au Québec selon ton budget.</p>
+      </div>
+      <nav aria-label="Acheter et vendre">
+        <h2>Acheter et vendre</h2>
+        <ul>
+          <li><a href="index.html#resultats">Toutes les annonces</a></li>
+          <li><a href="index.html#favoris">Mes favoris</a></li>
+          <li><a href="vendre.html">Vendre ma voiture</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Ressources">
+        <h2>Ressources</h2>
+        <ul>
+          <li><a href="conseils.html#calcul">Calculateur de paiements</a></li>
+          <li><a href="conseils.html#verifier">Avant d’acheter</a></li>
+          <li><a href="conseils.html#faq">Questions fréquentes</a></li>
+          <li><a href="a-propos.html">À propos et contact</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Infolettre</h2>
+        <p>Les bons prix et nos nouveaux conseils, une fois par semaine.</p>
+        <form class="form-infolettre infolettre" novalidate>
+          <label class="sr" for="courrielInfolettre">Adresse courriel</label>
+          <input id="courrielInfolettre" type="email" name="courriel" placeholder="nom@exemple.com" autocomplete="email" required>
+          <button class="primary" type="submit">S’abonner</button>
+        </form>
+        <p class="msg-infolettre" role="status"></p>
+      </div>
+    </div>
+    <div class="bas">
+      <span>© <span class="annee-actuelle">2026</span> AutoFind · Projet étudiant (cours 420-C2A)</span>
+      <span>AutoFind n’est pas un vendeur. Vérifie toujours l’annonce auprès du vendeur.</span>
+      <a href="#haut">Retour en haut ↑</a>
+    </div>
+  </div>
+</footer>
+
+<button id="haut-btn" type="button" aria-label="Retour en haut">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="annonceur" aria-live="polite"></div>
+
+<script src="js/donnees.js"></script>
+<script src="js/commun.js"></script>
+<script src="js/recherche.js"></script>
+</body>
+</html>
