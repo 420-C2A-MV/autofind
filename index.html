@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoFind | Voitures d’occasion au Québec</title>
+<style>
+:root {color-scheme:light;font-family:system-ui,sans-serif;color:#182f31;background:#f5f5ef}
+* {box-sizing:border-box}
+body {margin:0}
+header,footer {border-bottom:1px solid #c7cec5;padding:18px max(5vw,calc((100vw - 1000px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand {font-size:1.6rem;font-weight:850;letter-spacing:-.08em}.brand span {color:#087b69}
+main {max-width:1040px;margin:auto;padding:30px 20px 60px}
+.hero {background:#133e3e;color:white;padding:clamp(24px,5vw,54px);border-radius:18px}
+h1 {font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.02;letter-spacing:-.055em;margin:0;max-width:660px}
+.hero p {margin-bottom:0;color:#deece5}
+form,article {background:white;border:1px solid #c9d2ca;border-radius:14px;padding:24px;margin:18px 0}
+h2,h3 {margin:0 0 14px;letter-spacing:-.035em}
+.fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:16px}
+label {font-size:.92rem;font-weight:650}
+input,select {display:block;width:100%;margin-top:6px;padding:10px;font:inherit;color:inherit;background:#fafbf8;border:1px solid #929f99;border-radius:6px}
+button,.link {font:inherit;font-weight:700;cursor:pointer;border-radius:6px;padding:10px 16px;border:1px solid #155348;background:#155348;color:white}
+.secondary {background:white;color:#155348}.actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+section {margin-top:32px}a {color:#075e51;font-weight:650;text-underline-offset:3px}
+article p {margin:7px 0 12px}footer {font-size:.87rem;border-top:1px solid #c7cec5}
+:focus-visible {outline:3px solid #c66822;outline-offset:3px}
+</style>
+</head>
+<body>
+<header><strong class="brand">Auto<span>Find</span></strong><span>Voitures d’occasion · Québec</span></header>
+<main>
+<div class="hero"><h1>Quelle voiture cherches-tu?</h1><p>Compare des annonces au Québec selon tes critères.</p></div>
+<form id="recherche"><h2>Tes critères</h2>
+<div class="fields">
+<label>Marque<input name="marque" placeholder="Honda"></label>
+<label>Modèle<input name="modele" placeholder="Accord"></label>
+<label>Année<input type="number" min="1886" max="2100" name="annee" placeholder="2022"></label>
+<label>Version<input name="version" placeholder="Sport"></label>
+<label>Couleur extérieure<select name="couleur"><option value="">Toutes les couleurs</option><option>Blanc</option><option>Noir</option><option>Gris</option><option>Argent</option><option>Bleu</option><option>Rouge</option><option>Vert</option><option>Beige</option><option>Orange</option><option>Jaune</option></select></label>
+<label>Moins de (km)<input name="km" type="number" min="1" step="1" placeholder="60 000"></label>
+<label>Ville<input name="ville" placeholder="Tout le Québec"></label>
+</div>
+<div class="actions"><button>Rechercher</button><button type="button" id="exemple" class="secondary">Essayer l’exemple Honda Accord</button><button type="reset" class="secondary">Effacer</button></div>
+</form>
+<section aria-labelledby="titre"><h2 id="titre" aria-live="polite"></h2><p id="note"></p><div id="annonces"></div><a id="web">Chercher d’autres annonces sur le Web ↗</a></section>
+<noscript>Active JavaScript pour filtrer les annonces.</noscript>
+</main><footer>AutoFind · Projet de création de contenu Web</footer>
+<script>
+const catalogue = [
+  {marque:'Honda', modele:'Accord', annee:2022, version:'Sport', couleur:'Blanc', km:45552, ville:'Saint-Basile-le-Grand', prix:27489, source:'AutoHebdo', url:'https://www.autohebdo.net/annonces/honda-accord-sport-%2B-volant-chauffant-%2B-45-552km-%2B-1-proprietai-essence-blanc-cat_ma31gr200625va2443mt15210tr7209-21ed8635-359e-4ed7-b8ee-d5a276ba57a3'},
+  {marque:'Honda', modele:'Accord', annee:2022, version:'Sport', couleur:'Noir', km:75494, ville:'Montréal', prix:24993, source:'Otogo', url:'https://www.otogo.ca/auto/honda-accord-2022-a-vendre-1806311'},
+  {marque:'Honda', modele:'Civic', annee:2020, version:'Touring', couleur:'Blanc', km:118195, ville:'Montréal', prix:19195, source:'AutoHebdo', url:'https://www.autohebdo.net/annonces/honda-civic-touring-gagnant-meilleur-prix-selon-auto-hebdo-2026-essence-blanc-cat_ma31gr200622va2411tr13107-fb2d3e7a-2372-48b2-9be7-c635676905a5'}
+];
+const formulaire = document.querySelector('form');
+const format = new Intl.NumberFormat('fr-CA');
+function normaliser(texte) {
+  return texte.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-\s]+/g,' ');
+}
+function correspond(auto, criteres) {
+  const champs = ['marque','modele','version','ville','couleur'];
+  return champs.every(champ => normaliser(auto[champ]).includes(normaliser(criteres[champ])))
+    && (!criteres.annee || auto.annee === Number(criteres.annee))
+    && (!criteres.km || auto.km < Number(criteres.km));
+}
+function afficher() {
+  const criteres = Object.fromEntries(new FormData(formulaire));
+  const autos = catalogue.filter(auto => correspond(auto,criteres));
+  const liste = document.querySelector('#annonces');
+  liste.replaceChildren();
+  document.querySelector('#titre').textContent = autos.length === 1 ? '1 annonce repérée' : autos.length + ' annonces repérées';
+  document.querySelector('#note').textContent = autos.length ? 'Sélection d’annonces relevées sur le Web. Vérifie le prix et la disponibilité auprès du vendeur.' : 'Aucune correspondance dans notre sélection. Élargis tes critères ou poursuis ta recherche sur le Web.';
+  for (const auto of autos) {
+    const carte = document.createElement('article');
+    const titre = document.createElement('h3');
+    titre.textContent = [auto.marque,auto.modele,auto.version,auto.annee].join(' ');
+    const infos = document.createElement('p');
+    infos.textContent = [format.format(auto.prix)+' $',format.format(auto.km)+' km',auto.couleur,auto.ville].join(' · ');
+    const lien = document.createElement('a');
+    lien.href = auto.url;
+    lien.textContent = 'Voir l’annonce sur ' + auto.source + ' ↗';
+    carte.append(titre,infos,lien);
+    liste.append(carte);
+  }
+  const mots = [criteres.marque,criteres.modele,criteres.annee,criteres.version,criteres.couleur,criteres.ville,'Québec occasion à vendre'];
+  if (criteres.km) mots.push('0..'+(Number(criteres.km)-1)+' km');
+  document.querySelector('#web').href = 'https://www.google.ca/search?' + new URLSearchParams({q:mots.filter(Boolean).join(' ')+' (site:autohebdo.net/annonces OR site:otogo.ca/auto)'});
+}
+formulaire.addEventListener('submit', evenement => {evenement.preventDefault(); afficher()});
+formulaire.addEventListener('reset', () => setTimeout(afficher,0));
+document.querySelector('#exemple').addEventListener('click', () => {
+  const exemple = {marque:'Honda',modele:'Accord',annee:'2022',version:'Sport',couleur:'Blanc',km:'60000',ville:''};
+  for (const [champ,valeur] of Object.entries(exemple)) formulaire.elements[champ].value = valeur;
+  afficher();
+});
+afficher();
+</script>
+</body></html>
